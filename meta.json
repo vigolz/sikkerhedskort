@@ -1,0 +1,216 @@
+{
+ "themes": {
+  "FOR": {
+   "name": "Forretning og strategi",
+   "dom": "A",
+   "shape": 0
+  },
+  "PRO": {
+   "name": "Proces og værdikæde",
+   "dom": "A",
+   "shape": 1
+  },
+  "OKO": {
+   "name": "Økonomi",
+   "dom": "A",
+   "shape": 2
+  },
+  "ORG": {
+   "name": "Organisation og struktur",
+   "dom": "A",
+   "shape": 3
+  },
+  "ROL": {
+   "name": "Roller og ansvar",
+   "dom": "A",
+   "shape": 4
+  },
+  "MEN": {
+   "name": "Mennesker, kultur og kommunikation",
+   "dom": "A",
+   "shape": 5
+  },
+  "TRU": {
+   "name": "Trusler og angreb",
+   "dom": "B",
+   "shape": 0
+  },
+  "RIS": {
+   "name": "Risiko",
+   "dom": "B",
+   "shape": 1
+  },
+  "SIK": {
+   "name": "Informationssikkerhed og kontroller",
+   "dom": "B",
+   "shape": 2
+  },
+  "BER": {
+   "name": "Beredskab og kontinuitet",
+   "dom": "B",
+   "shape": 3
+  },
+  "LOV": {
+   "name": "Lovgivning og regulering",
+   "dom": "C",
+   "shape": 0
+  },
+  "GOV": {
+   "name": "Governance, standarder og compliance",
+   "dom": "C",
+   "shape": 1
+  },
+  "MOD": {
+   "name": "Modenhed",
+   "dom": "C",
+   "shape": 2
+  },
+  "LEV": {
+   "name": "Leverandørstyring",
+   "dom": "C",
+   "shape": 3
+  },
+  "PRJ": {
+   "name": "Projekter",
+   "dom": "C",
+   "shape": 4
+  },
+  "FRD": {
+   "name": "Forandringsledelse",
+   "dom": "C",
+   "shape": 5
+  }
+ },
+ "domains": {
+  "A": "Virksomhed og organisation",
+  "B": "Trusler, risiko og sikkerhed",
+  "C": "Regler, styring og forandring"
+ },
+ "modules": [
+  {
+   "code": "M1",
+   "name": "Introduktion",
+   "n": 46
+  },
+  {
+   "code": "M2",
+   "name": "Business Model Canvas",
+   "n": 24
+  },
+  {
+   "code": "M3",
+   "name": "Procesanalyse",
+   "n": 40
+  },
+  {
+   "code": "M4",
+   "name": "Organisation og sikkerhedens placering",
+   "n": 57
+  },
+  {
+   "code": "M5",
+   "name": "Økonomi i en sikkerhedskontekst",
+   "n": 22
+  },
+  {
+   "code": "M6",
+   "name": "Roller og ansvar for sikkerhed",
+   "n": 35
+  },
+  {
+   "code": "M7",
+   "name": "Introduktion til lovgivning",
+   "n": 29
+  },
+  {
+   "code": "M8",
+   "name": "Governance, politikker og standarder",
+   "n": 63
+  },
+  {
+   "code": "M9",
+   "name": "Sikkerhedsmodenhed",
+   "n": 26
+  },
+  {
+   "code": "M14",
+   "name": "Beredskabsplaner",
+   "n": 18
+  },
+  {
+   "code": "M15",
+   "name": "Leverandørstyring",
+   "n": 26
+  },
+  {
+   "code": "M16",
+   "name": "Projekter",
+   "n": 34
+  },
+  {
+   "code": "M17",
+   "name": "Forandringsledelse",
+   "n": 21
+  }
+ ],
+ "meta": [
+  1,
+  47,
+  71,
+  111,
+  168,
+  190,
+  223,
+  225,
+  254,
+  284,
+  285,
+  315,
+  317,
+  341,
+  343,
+  361,
+  387,
+  421
+ ],
+ "stats": {
+  "n": 305,
+  "slides": 441,
+  "used": 423,
+  "positive_pairs": 23968,
+  "mst": 304,
+  "comps": 1,
+  "rho3": 0.586,
+  "p3": 0.557,
+  "rho2": 0.531,
+  "p2": 0.357,
+  "cross5": 0.463,
+  "cross5d": 0.262,
+  "strong": {
+   "300": {
+    "total": 300,
+    "in_tree": 190,
+    "cross_theme": 96,
+    "cross_domain": 43,
+    "minw": 411
+   },
+   "600": {
+    "total": 600,
+    "in_tree": 241,
+    "cross_theme": 252,
+    "cross_domain": 131,
+    "minw": 358
+   },
+   "900": {
+    "total": 900,
+    "in_tree": 267,
+    "cross_theme": 423,
+    "cross_domain": 227,
+    "minw": 323
+   }
+  },
+  "m5": 142,
+  "m3": 213,
+  "m1": 45
+ }
+}

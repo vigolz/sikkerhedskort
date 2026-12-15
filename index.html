@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Begrebsnetværk i Forretningsforståelse</title>
+<meta name="claude:search" content="Interaktivt 3D-netværk af 305 begreber fra kurset Forretningsforståelse. Man drejer og zoomer rundt i netværket, søger efter begreber, filtrerer på modul og tema og klikker på et punkt for at se de nærmeste begreber og de slides, hvor det optræder. Punkterne er farvet efter fagområde og formet efter tema, og der er en tabelvisning med de samme data. Kaldes også begrebskort, vidensgraf eller force-directed graph.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --h1: #257de0; --h2: #f47230; --h3: #00b894;
+  --shadow: 0 6px 20px rgba(0,0,0,0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --h1: #338ced; --h2: #e76624; --h3: #00a888;
+    --shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --h1: #338ced; --h2: #e76624; --h3: #00a888;
+  --shadow: 0 6px 20px rgba(0,0,0,0.5);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.app { box-sizing: border-box; height: 100%; min-height: 620px; max-width: 2400px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { font-size: 20px; line-height: 1.25; margin: 0; font-weight: 650; }
+h2 { font-size: 17px; line-height: 1.3; margin: 0; font-weight: 650; }
+h3 { font-size: 13px; line-height: 1.3; margin: 0 0 6px; font-weight: 650; }
+p { margin: 0; }
+.sub { color: var(--ink2); margin-top: 1px; }
+.loadmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink2); padding: 20px; text-align: center; }
+.top { flex: none; display: flex; gap: 8px 12px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.top > :first-child { flex: 1 1 300px; min-width: 0; }
+.top-actions { display: flex; gap: 8px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.btn {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 8px; padding: 5px 11px; min-height: 32px; cursor: pointer;
+}
+.btn:hover { background: var(--grid); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible, summary:focus-visible,
+.lg-btn:focus-visible, .rowbtn:focus-visible, .th-btn:focus-visible, .nb-btn:focus-visible, dialog:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: 2px;
+}
+.filters { position: relative; flex: none; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 12px; }
+.field.mod { width: 200px; }
+.viewctl { display: flex; gap: 10px; align-items: center; margin-left: auto; }
+.morewrap { position: relative; }
+.morebody { position: absolute; z-index: 15; top: calc(100% + 6px); right: 0; width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field > label, .field > .lbl { font-size: 12px; color: var(--ink2); }
+.field output { color: var(--ink); font-weight: 600; margin-left: 4px; }
+input[type="search"], select {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 8px; padding: 5px 9px; min-height: 32px; width: 100%;
+}
+.combo { position: relative; width: 280px; }
+#qlist {
+  position: absolute; z-index: 20; top: 100%; left: 0; right: 0; margin: 2px 0 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; box-shadow: var(--shadow); max-height: 320px; overflow: auto;
+}
+#qlist li { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; align-items: center; min-height: 30px; }
+#qlist li[aria-selected="true"], #qlist li:hover { background: var(--grid); }
+#qlist .alias { color: var(--ink2); font-size: 12px; margin-left: auto; }
+input[type="range"] { width: 100%; accent-color: var(--ink); margin: 5px 0; }
+.hintline { font-size: 12px; color: var(--ink2); }
+.ends { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink2); }
+.checks { flex-direction: column; align-items: flex-start; gap: 2px; }
+.chk { display: flex; gap: 6px; align-items: center; min-height: 28px; cursor: pointer; color: var(--ink); font-size: 13px; }
+.chk input { accent-color: var(--ink); width: 16px; height: 16px; margin: 0; }
+.seg { display: flex; }
+.seg .btn { border-radius: 0; }
+.seg .btn:first-child { border-radius: 8px 0 0 8px; }
+.seg .btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.main {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; gap: 12px;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 23vw, 400px);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "stage side";
+}
+.stage { grid-area: stage; position: relative; min-height: 0; overflow: hidden; }
+.tableWrap { grid-area: stage; min-height: 0; }
+.side { grid-area: side; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.legend { flex: none; padding: 12px; }
+.info { flex: none; padding: 14px; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; border-radius: 12px; }
+canvas:active { cursor: grabbing; }
+.hud { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.hud .btn { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.hud .btn[aria-pressed="true"] { background: var(--ink); }
+.hud .sq { width: 32px; padding: 0; font-size: 18px; line-height: 1; }
+.hint { position: absolute; left: 10px; bottom: 10px; font-size: 12px; color: var(--ink2); pointer-events: none; max-width: calc(100% - 20px); background: color-mix(in srgb, var(--surface) 90%, transparent); padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border); }
+.stagenote { position: absolute; left: 12px; top: 10px; font-size: 12px; color: var(--ink2); background: color-mix(in srgb, var(--surface) 90%, transparent); padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border); }
+.tip {
+  position: absolute; z-index: 10; pointer-events: none; background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 8px; padding: 8px 10px; box-shadow: var(--shadow); max-width: 270px; font-size: 13px;
+}
+.tip strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.tip .row { display: flex; align-items: center; gap: 6px; color: var(--ink2); }
+.tip .row.p { color: var(--ink); }
+.legend h2 { font-size: 14px; }
+.lg-top { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.lg-note { font-size: 12px; color: var(--ink2); max-width: 78ch; margin-bottom: 6px; }
+.lg-cols { display: flex; flex-direction: column; gap: 2px; }
+.lg-dom { display: flex; flex-direction: column; gap: 2px; }
+.lg-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn.sm { min-height: 26px; padding: 2px 9px; font-size: 12px; }
+.lg-themes { display: none; flex-direction: column; gap: 1px; margin: 0 0 6px 12px; }
+.lg-open .lg-themes { display: flex; }
+.lg-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; color: var(--ink);
+  background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 3px 6px; min-height: 28px; cursor: pointer;
+}
+.lg-btn:hover { background: var(--grid); }
+.lg-btn .cnt { margin-left: auto; color: var(--ink2); font-size: 12px; padding-left: 6px; }
+.lg-btn.head { font-weight: 650; }
+.lg-btn[aria-pressed="true"] { background: var(--grid); border-color: var(--axis); }
+.lg-dim .lg-btn:not([aria-pressed="true"]) { opacity: 0.5; }
+.sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.sizes { display: flex; align-items: flex-end; gap: 6px 14px; font-size: 12px; color: var(--ink2); margin-top: 8px; flex-wrap: wrap; }
+.sizes > span:first-child { flex-basis: 100%; }
+.sizes span.s { display: inline-flex; align-items: center; gap: 4px; }
+.sizes i { display: inline-block; border-radius: 50%; background: var(--axis); }
+.info h2 { margin-bottom: 4px; }
+.info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.info-head h2 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.info-head .btn { flex: none; }
+.info .meta { display: flex; align-items: center; gap: 7px; color: var(--ink2); margin-bottom: 6px; flex-wrap: wrap; }
+.badge { display: inline-block; border: 1px solid var(--axis); border-radius: 999px; padding: 1px 8px; font-size: 12px; color: var(--ink); }
+.info section { margin-top: 14px; }
+.facts { font-size: 14px; }
+.warn { margin-top: 6px; font-size: 12px; color: var(--ink2); border-left: 3px solid var(--axis); padding-left: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { border: 1px solid var(--axis); border-radius: 6px; padding: 1px 7px; font-size: 12px; }
+.nbl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.nb-btn {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) 40px; gap: 8px; align-items: center; width: 100%; text-align: left;
+  font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 6px; padding: 3px 4px; min-height: 28px; cursor: pointer;
+}
+.nb-btn:hover { background: var(--grid); }
+.nb-btn .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-btn .w { text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.nb-btn .bar { grid-column: 2 / 4; height: 3px; background: var(--grid); border-radius: 2px; margin-top: -2px; }
+.nb-btn .bar b { display: block; height: 100%; background: var(--ink2); border-radius: 2px; }
+.info details { border-top: 1px solid var(--grid); }
+.info details summary { cursor: pointer; padding: 6px 2px; min-height: 30px; display: flex; gap: 8px; align-items: center; }
+.info details ul { margin: 0 0 6px; padding: 0 0 0 4px; list-style: none; font-size: 13px; }
+.info details li { padding: 2px 0; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 6px; }
+.info details li span.pg { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.small { font-size: 12px; color: var(--ink2); }
+.tableWrap { overflow: hidden; display: flex; flex-direction: column; }
+.tw-top { padding: 10px 12px; border-bottom: 1px solid var(--grid); }
+.tscroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--surface); z-index: 2; font-weight: 600; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+.th-btn { font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 0; padding: 2px 0; cursor: pointer; min-height: 24px; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.sel td { background: var(--grid); }
+.rowbtn { font: inherit; color: var(--ink); background: transparent; border: 0; padding: 2px 0; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 3px; min-height: 24px; }
+.tg { display: inline-flex; align-items: center; gap: 6px; }
+.empty { padding: 24px 14px; color: var(--ink2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+dialog { width: min(780px, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--axis); border-radius: 14px; background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(0,0,0,0.5); }
+.dlg-head { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; background: var(--surface); border-bottom: 1px solid var(--grid); }
+.dlg-body { padding: 4px 18px 20px; }
+.dlg-body h3 { font-size: 15px; margin: 18px 0 6px; }
+.dlg-body p, .dlg-body li { max-width: 72ch; }
+.dlg-body ul { margin: 6px 0; padding-left: 20px; }
+.dlg-body li { margin: 3px 0; }
+.dlg-body table { margin: 8px 0; font-size: 13px; }
+.dlg-body td, .dlg-body th { position: static; }
+.dlg-body td:first-child { white-space: nowrap; font-weight: 600; }
+@media (max-width: 920px) {
+  .app { height: auto; min-height: 100%; padding: 12px; }
+  .main { flex: none; display: flex; flex-direction: column; gap: 10px; }
+  .stage { flex: none; height: clamp(420px, 78vw, 640px); }
+  .tableWrap { flex: none; }
+  .tscroll { flex: none; max-height: 640px; }
+  .side { overflow: visible; }
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(40%); align-items: end; gap: 10px 12px; }
+  .combo, .field.mod { width: 100%; }
+  .combo { grid-column: 1 / -1; grid-row: 1; }
+  .field.mod { grid-column: 1; grid-row: 2; }
+  .viewctl { grid-column: 2; grid-row: 2; margin-left: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .morewrap { grid-column: 1 / -1; grid-row: 3; }
+  .morebody { position: static; width: auto; max-width: none; margin-top: 8px; box-shadow: none; }
+  .top h1 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { .btn[aria-pressed="true"] { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Begrebsnetværk i Forretningsforståelse</h1>
+      <p class="sub" id="sub">Interaktivt netværk af begreber fra 13 moduler.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="btnAbout">Om visningen</button>
+      <button type="button" class="btn" id="btnTheme" aria-pressed="false">Mørk visning</button>
+    </div>
+  </header>
+
+  <section class="filters card" aria-label="Søgning og filtre">
+    <div class="field combo">
+      <label for="q" class="sr">Søg efter begreb</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Søg efter begreb, fx NIS2" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qlist">
+      <ul id="qlist" role="listbox" aria-label="Forslag" hidden></ul>
+    </div>
+    <div class="field mod">
+      <label for="mod" class="sr">Modul</label>
+      <select id="mod"></select>
+    </div>
+    <div class="morewrap">
+      <button type="button" class="btn" id="btnMore" aria-expanded="false" aria-controls="moreBody">Flere valg <span aria-hidden="true">&#9662;</span></button>
+      <div class="morebody card" id="moreBody" role="group" aria-label="Flere valg" hidden>
+        <div class="field">
+          <label for="minw">Mindste nærhed for en linje <output id="minwOut"></output></label>
+          <input id="minw" type="range" min="150" max="600" step="10" value="300">
+          <span class="hintline" id="edgeCount"></span>
+        </div>
+        <div class="field">
+          <label for="lbl">Tekst ved punkter <output id="lblOut"></output></label>
+          <input id="lbl" type="range" min="0" max="100" step="5" value="50" aria-describedby="lblEnds">
+          <span class="ends" id="lblEnds"><span>Kun ved valg</span><span>Så mange som muligt</span></span>
+        </div>
+        <div class="field checks" role="group" aria-label="Visningsvalg">
+          <label class="chk"><input type="checkbox" id="optTree"><span>Vis kun træ</span></label>
+          <label class="chk"><input type="checkbox" id="optM"><span>Fremhæv modeller, love og standarder</span></label>
+          <label class="chk"><input type="checkbox" id="optG"><span id="optGText">Skjul meget generelle begreber</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="viewctl">
+      <button type="button" class="btn" id="btnClear" hidden>Nulstil filtre</button>
+      <div class="seg" role="group" aria-label="Visning">
+        <button type="button" class="btn" id="vw3d" aria-pressed="true">3D</button>
+        <button type="button" class="btn" id="vwTab" aria-pressed="false">Tabel</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="main">
+    <section class="stage card" id="stage" aria-label="3D-netværk af begreber">
+      <div class="loadmsg" id="loadmsg" role="status">Henter begreber …</div>
+      <canvas id="cv" tabindex="0" role="img" aria-label="3D-netværk af begreber. Punkter er begreber og linjer er forbindelser. Når visningen er markeret, drejer piletasterne, plus og minus zoomer, nul nulstiller og Esc fjerner markeringen. Tabelvisningen indeholder de samme data og kan bruges med tastatur og skærmlæser."></canvas>
+      <div class="stagenote" id="stagenote" hidden></div>
+      <div class="hud">
+        <button type="button" class="btn" id="btnRot" aria-pressed="true">Roter automatisk</button>
+        <button type="button" class="btn" id="btnReset">Nulstil visning</button>
+        <button type="button" class="btn sq" id="btnZin" aria-label="Zoom ind">+</button>
+        <button type="button" class="btn sq" id="btnZout" aria-label="Zoom ud">−</button>
+      </div>
+      <p class="hint" id="hint">Træk for at dreje. Rul eller knib for at zoome. Skift + træk flytter. Klik på et punkt for at se forbindelser.</p>
+      <div class="tip" id="tip" hidden></div>
+    </section>
+
+    <section class="tableWrap card" id="tableWrap" hidden aria-label="Tabelvisning">
+      <div class="tw-top small" id="twTop"></div>
+      <div class="tscroll" id="tscroll"></div>
+    </section>
+
+    <div class="side" id="side">
+      <aside class="info card" id="info" aria-label="Oplysninger om det valgte begreb"></aside>
+      <section class="legend card" id="legend" aria-label="Forklaring"></section>
+    </div>
+  </div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="dlg-head"><h2 id="aboutTitle">Om visningen</h2><button type="button" class="btn" id="aboutClose">Luk</button></div>
+  <div class="dlg-body">
+    <h3>Hvad der vises</h3>
+    <ul>
+      <li>Hvert punkt er et begreb. Der indgår <span data-s="n"></span> begreber fra 13 PDF-filer med i alt <span data-s="slides"></span> slides. Dagsordener og &laquo;Næste gang&raquo;-slides (<span data-s="meta"></span> stk.) er udeladt, så <span data-s="used"></span> slides er talt med. Modulnumrene følger filnavnene.</li>
+      <li>Begrebslisten er sammensat manuelt ud fra kandidatlister og gennemlæsning. Hvert begreb kan have flere stavemåder og bøjninger, som alle tælles med.</li>
+      <li>Punktets størrelse følger antallet af slides, begrebet optræder på. Farven viser fagområde (tre), og formen viser tema (seksten). Fagområder og temaer er en inddeling, der er lavet til denne visning. De står ikke i undervisningsmaterialet.</li>
+      <li>Linjerne viser de stærkeste forbindelser. Jo tykkere og mørkere linje, jo højere nærhed.</li>
+      <li>Fem meget generelle begreber (<span data-s="gen"></span>) kan skjules. De optræder på mange slides og ligger derfor tæt på mange andre begreber uden en bestemt faglig grund.</li>
+    </ul>
+
+    <h3>Sådan beregnes nærheden</h3>
+    <p>Hvert begreb får et mønster over slides. En slide, hvor begrebet findes, tæller 1, og hver nabo-slide i samme modul tæller 0,4. Slides med mange begreber vægtes lidt ned. Nærheden mellem to begreber er cosinus-ligheden mellem de to mønstre, nedskaleret for begreber med meget få slides. Den ligger mellem 0 og 1, og den højeste værdi i materialet er <span data-s="maxw"></span>.</p>
+    <p>Nærheden udtrykker altså, hvor ofte to begreber optræder samme sted. Den er ikke en faglig definition af, at begreberne hænger sammen.</p>
+
+    <h3>Sådan placeres punkterne</h3>
+    <p>Afstanden mellem to begreber beregnes som korteste vej i et net, hvor hvert begreb er forbundet med sine ti højest rangerede begreber, og hvor en forbindelses længde er 1 divideret med nærheden. Punkterne placeres i rummet med vægtet stress-minimering (SMACOF), så de rumlige afstande svarer så godt som muligt til disse afstande. Det er en matematisk tilpasning, som ikke har noget med fysik at gøre.</p>
+
+    <h3>Hvorfor et 3D-netværk</h3>
+    <p>Data er par af begreber med en nærhed. Det passer til et netværk, hvor et hierarki ville tvinge hvert begreb ind under ét overbegreb. Tabellen sammenligner de formater, der kunne komme på tale.</p>
+    <table>
+      <thead><tr><th>Format</th><th>Styrke</th><th>Begrænsning for netop disse data</th></tr></thead>
+      <tbody>
+        <tr><td>3D-netværk (valgt)</td><td>Viser både klynger og forbindelser på tværs. Kan drejes, så punkter, der dækker hinanden, kan skilles ad.</td><td>Kræver, at man selv drejer og undersøger visningen. Derfor findes søgning, filtre, fremhævning og en tabel med de samme data.</td></tr>
+        <tr><td>Træ eller dendrogram</td><td>Tydeligt hierarki og let at læse.</td><td>Hvert begreb får kun én overordnet forbindelse. Af de 600 stærkeste forbindelser kan højst <span data-s="t600"></span> ligge i et træ, og <span data-s="cross5"></span> af et begrebs fem nærmeste hører til et andet tema.</td></tr>
+        <tr><td>Netværk i 2D</td><td>Overskueligt og let at udskrive.</td><td>Placeringen passer dårligere. Blandt et begrebs fem nærmeste ligger <span data-s="p2"></span> blandt de ti nærmeste punkter i 2D, mod <span data-s="p3"></span> i 3D.</td></tr>
+        <tr><td>Matrix (varmekort)</td><td>Viser alle par uden overlap.</td><td><span data-s="n"></span> &times; <span data-s="n"></span> felter er svære at overskue, og en sortering, der samler klynger, skjuler de tværgående forbindelser.</td></tr>
+        <tr><td>Bue- eller korddiagram</td><td>Egnet til få grupper.</td><td>Med <span data-s="n"></span> begreber bliver forbindelserne en tæt kant af tråde.</td></tr>
+        <tr><td>Fil til Gephi (GraphML)</td><td>Kraftige analysefunktioner.</td><td>Kræver et særskilt program og egner sig ikke til hurtig fremvisning.</td></tr>
+      </tbody>
+    </table>
+    <p>Valgmuligheden &laquo;Vis kun træ&raquo; viser det bedst mulige træ (maksimalt udspændende træ) med <span data-s="mst"></span> forbindelser, så man kan se, hvad et trælignende format ville beholde. Af de 300 stærkeste forbindelser indgår <span data-s="t300"></span>, og af de 900 stærkeste indgår <span data-s="t900"></span>.</p>
+
+    <h3>Begrænsninger</h3>
+    <ul>
+      <li>Placeringen er et kompromis. For hvert begreb er de fem begreber med højest nærhed fundet, og i 3D ligger i gennemsnit <span data-s="p3"></span> af dem blandt de ti nærmeste punkter. Afstand mellem to punkter bør derfor læses sammen med linjerne og listen over nærmeste begreber.</li>
+      <li>To begreber kan ligge tæt, fordi de blev gennemgået i samme afsnit, uden at de hænger fagligt sammen.</li>
+      <li>Ni slides har intet tekstlag, og mange slides rummer billeder med tekst. Tekst i billeder er læst med tekstgenkendelse (OCR), som kan fejle. Det gælder <span data-s="ocr"></span> af begrebernes <span data-s="hitsAll"></span> forekomster. Er et begreb kun fundet i sådan en tekst, er slidenummeret markeret med en stjerne i listen over slides.</li>
+      <li>Begreber, der optræder på højst to slides (<span data-s="few"></span> stk.), har usikker nærhed til andre begreber.</li>
+      <li>De to PowerPoint-filer Modul 11 og Modul 13 i projektet er ikke med, fordi de ikke er PDF-filer.</li>
+    </ul>
+
+    <h3>Sprogbrug</h3>
+    <p>Ord som &laquo;nærhed&raquo;, &laquo;nærmeste&raquo;, &laquo;forbindelse&raquo; og &laquo;klynge&raquo; bruges billedligt. De beskriver en udregnet størrelse og en placering på skærmen. De beskriver hverken en egenskab, som begreberne selv har, eller en sammenhæng, som undervisningsmaterialet udtrykkeligt angiver.</p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+'use strict';
+function loadAll() {
+  return Promise.all(['meta', 'nodes', 'edges', 'slides'].map(function (f) {
+    return fetch(f + '.json').then(function (r) {
+      if (!r.ok) throw new Error(f + '.json ' + r.status);
+      return r.json();
+    });
+  })).then(function (a) { var D = a[0]; D.nodes = a[1]; D.edges = a[2]; D.slides = a[3]; return D; });
+}
+loadAll().then(start).catch(function (err) {
+  var m = document.getElementById('loadmsg');
+  if (m) m.textContent = 'Data kunne ikke hentes. Åbn siden igen, eller opdater den.';
+  if (window.console) console.error(err);
+});
+function start(D) {
+var NODES = D.nodes, EDGES = D.edges, SL = D.slides, TH = D.themes, DOM = D.domains, MODS = D.modules, ST = D.stats;
+var N = NODES.length;
+var TAU = Math.PI * 2;
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var nf = new Intl.NumberFormat('da-DK');
+function dec2(x) { return x.toFixed(2).replace('.', ','); }
+function pl(n, one, many) { return nf.format(n) + ' ' + (n === 1 ? one : many); }
+function fold(s) {
+  return s.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/é/g, 'e').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function el(tag, props, kids) {
+  var e = document.createElement(tag);
+  if (props) for (var k in props) {
+    if (k === 'class') e.className = props[k];
+    else if (k === 'text') e.textContent = props[k];
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), props[k]);
+    else e.setAttribute(k, props[k]);
+  }
+  if (kids) kids.forEach(function (c) { if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+
+/* ---------- afledte data ---------- */
+var THEME_ORDER = Object.keys(TH);
+var DOM_ORDER = ['A', 'B', 'C'];
+var HUEVAR = { A: '--h1', B: '--h2', C: '--h3' };
+var dom = NODES.map(function (n) { return TH[n.t].dom; });
+var shp = NODES.map(function (n) { return TH[n.t].shape; });
+var nodeMods = NODES.map(function (n) {
+  var m = {};
+  n.s.forEach(function (s) { var c = SL[s][0]; (m[c] = m[c] || []).push(s); });
+  return m;
+});
+var nMods = nodeMods.map(function (m) { return Object.keys(m).length; });
+var ocrSet = NODES.map(function (n) { return new Set(n.o); });
+var labelKey = NODES.map(function (n) { return fold(n.l); });
+var searchKey = NODES.map(function (n) { return fold(n.l + ' ' + n.a.join(' ')); });
+var maxW = 0; EDGES.forEach(function (e) { if (e[2] > maxW) maxW = e[2]; });
+var nGen = NODES.filter(function (n) { return n.g; }).length;
+var nFew = NODES.filter(function (n) { return n.d <= 2; }).length;
+var themeCount = {}; NODES.forEach(function (n) { themeCount[n.t] = (themeCount[n.t] || 0) + 1; });
+var themeIdx = {}; THEME_ORDER.forEach(function (t, i) { themeIdx[t] = i; });
+
+/* ---------- former (samme til lærred og forklaring) ---------- */
+var POLY = {
+  1: [[-.88, -.88], [.88, -.88], [.88, .88], [-.88, .88]],
+  2: [[0, -1.2], [1.2, 0], [0, 1.2], [-1.2, 0]],
+  3: [[0, -1.6], [1.3, .8], [-1.3, .8]],
+  4: [[0, 1.6], [1.3, -.8], [-1.3, -.8]],
+  5: [[-.42, -1.15], [.42, -1.15], [.42, -.42], [1.15, -.42], [1.15, .42], [.42, .42], [.42, 1.15], [-.42, 1.15], [-.42, .42], [-1.15, .42], [-1.15, -.42], [-.42, -.42]]
+};
+function tracePath(c, shape, x, y, r) {
+  c.beginPath();
+  if (shape === 0) { c.arc(x, y, r, 0, TAU); return; }
+  var P = POLY[shape];
+  c.moveTo(x + P[0][0] * r, y + P[0][1] * r);
+  for (var k = 1; k < P.length; k++) c.lineTo(x + P[k][0] * r, y + P[k][1] * r);
+  c.closePath();
+}
+var SVGNS = 'http://www.w3.org/2000/svg';
+function glyph(shape, hueVar, size) {
+  size = size || 16;
+  var s = document.createElementNS(SVGNS, 'svg');
+  s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('viewBox', '-8 -8 16 16'); s.setAttribute('aria-hidden', 'true');
+  var f = 'var(' + hueVar + ')', e;
+  if (shape === 0) { e = document.createElementNS(SVGNS, 'circle'); e.setAttribute('r', 5.6); }
+  else {
+    e = document.createElementNS(SVGNS, 'polygon');
+    e.setAttribute('points', POLY[shape].map(function (p) { return (p[0] * 5.6).toFixed(2) + ',' + (p[1] * 5.6).toFixed(2); }).join(' '));
+  }
+  e.setAttribute('fill', f);
+  s.appendChild(e);
+  return s;
+}
+function themeGlyph(t, size) { return glyph(TH[t].shape, HUEVAR[TH[t].dom], size); }
+
+/* ---------- tilstand ---------- */
+var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var DEFAULT_MINW = 300, DEFAULT_LBL = 50;
+var S = { view: '3d', sel: -1, hov: -1, themeSet: null, mod: '', emphM: false, hideG: false, minW: DEFAULT_MINW, lbl: DEFAULT_LBL, tree: false, auto: !RM, query: '', sortKey: 'd', sortDir: -1 };
+var active = new Array(N).fill(true), shown = new Array(N).fill(true), edgeOn = new Array(EDGES.length).fill(true);
+var nbSet = new Set();
+var COL = {};
+function readColors() {
+  var cs = getComputedStyle(document.body);
+  function g(v) { return cs.getPropertyValue(v).trim(); }
+  COL.surface = g('--surface'); COL.ink = g('--ink'); COL.ink2 = g('--ink2'); COL.axis = g('--axis'); COL.grid = g('--grid');
+  COL.hue = { A: g('--h1'), B: g('--h2'), C: g('--h3') };
+}
+
+/* ---------- kamera ---------- */
+function mul(A, B) {
+  var R = new Array(9);
+  for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) R[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+  return R;
+}
+function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; }
+function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; }
+function ortho(R) {
+  var a = R.slice(0, 3), b = R.slice(3, 6);
+  function nrm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  a = nrm(a);
+  var d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  b = nrm([b[0] - d * a[0], b[1] - d * a[1], b[2] - d * a[2]]);
+  var c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  return [a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]];
+}
+function initialR() { return mul(rotX(-0.38), rotY(0.55)); }
+var view = { R: initialR(), T: [0, 0, 0], scale: 1 };
+var CAM = 4.0;
+var cv = $('#cv'), ctx = cv.getContext('2d'), stage = $('#stage');
+var W = 800, H = 600, DPR = 1;
+var PX = new Float32Array(N), PY = new Float32Array(N), PK = new Float32Array(N), PZ = new Float32Array(N), PD = new Float32Array(N), PR = new Float32Array(N);
+var order = []; for (var oi = 0; oi < N; oi++) order.push(oi);
+var dirty = true;
+function need() { dirty = true; }
+function resize() {
+  var r = stage.getBoundingClientRect();
+  W = Math.max(240, r.width); H = Math.max(300, r.height);
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  need();
+}
+function project() {
+  var R = view.R, T = view.T, sc = view.scale * Math.min(W, H) * 0.46;
+  var zs = Math.min(1.5, Math.max(0.85, Math.pow(view.scale, 0.3)));
+  for (var i = 0; i < N; i++) {
+    var n = NODES[i];
+    var x = n.x - T[0], y = n.y - T[1], z = n.z - T[2];
+    var vx = R[0] * x + R[1] * y + R[2] * z, vy = R[3] * x + R[4] * y + R[5] * z, vz = R[6] * x + R[7] * y + R[8] * z;
+    var den = CAM - vz; if (den < 0.2) den = 0.2;
+    var k = CAM / den;
+    PX[i] = W / 2 + vx * sc * k; PY[i] = H / 2 - vy * sc * k; PK[i] = k; PZ[i] = vz;
+    var f = (vz + 1.3) / 2.6; PD[i] = f < 0 ? 0 : f > 1 ? 1 : f;
+    var r = (3.4 + 0.95 * Math.sqrt(n.d)) * Math.pow(k, 0.9) * zs;
+    PR[i] = Math.min(22, Math.max(4, r));
+  }
+}
+
+/* ---------- aktive begreber og forbindelser ---------- */
+function anyFilter() { return !!(S.themeSet || S.mod || S.emphM || S.hideG || S.query || S.tree || S.minW !== DEFAULT_MINW || S.lbl !== DEFAULT_LBL); }
+function recompute() {
+  for (var i = 0; i < N; i++) {
+    var n = NODES[i], ok = true;
+    if (S.themeSet && !S.themeSet.has(n.t)) ok = false;
+    if (S.mod && !nodeMods[i][S.mod]) ok = false;
+    if (S.emphM && !n.m) ok = false;
+    if (S.query && searchKey[i].indexOf(S.query) < 0) ok = false;
+    active[i] = ok; shown[i] = !(S.hideG && n.g);
+  }
+  var cnt = 0;
+  for (var e = 0; e < EDGES.length; e++) {
+    var E = EDGES[e];
+    var on = shown[E[0]] && shown[E[1]] && active[E[0]] && active[E[1]] && (S.tree ? E[3] === 1 : E[2] >= S.minW);
+    edgeOn[e] = on; if (on) cnt++;
+  }
+  var total = EDGES.length;
+  $('#edgeCount').textContent = S.tree ? 'Træ med ' + nf.format(ST.mst) + ' forbindelser. Netværket har ' + nf.format(total) + '.' : nf.format(cnt) + ' af ' + nf.format(total) + ' linjer vises.';
+  $('#minw').disabled = S.tree;
+  $('#btnClear').hidden = !anyFilter();
+  var note = $('#stagenote'), parts = [];
+  if (S.mod) { var c = 0; for (var j = 0; j < N; j++) if (shown[j] && nodeMods[j][S.mod]) c++; parts.push(pl(c, 'begreb optræder', 'begreber optræder') + ' i ' + S.mod); }
+  if (S.themeSet) parts.push('Isoleret: ' + S.themeSet.size + (S.themeSet.size === 1 ? ' tema' : ' temaer'));
+  if (S.tree) parts.push('Kun træ');
+  note.hidden = !parts.length; note.textContent = parts.join('. ');
+  refreshLegend(); if (S.view === 'tab') renderTable();
+  need();
+}
+
+/* ---------- tegning ---------- */
+function drawEdges() {
+  var NB = 5, ND = 3, B = [];
+  for (var q = 0; q < NB * ND; q++) B.push([]);
+  for (var e = 0; e < EDGES.length; e++) {
+    if (!edgeOn[e]) continue;
+    var E = EDGES[e], a = E[0], b = E[1];
+    var wn = Math.min(1, Math.max(0, (E[2] - 100) / 650));
+    var bi = Math.min(NB - 1, Math.floor(wn * NB));
+    var dp = (PD[a] + PD[b]) / 2, di = dp < 0.34 ? 0 : dp < 0.67 ? 1 : 2;
+    B[bi * ND + di].push(PX[a], PY[a], PX[b], PY[b]);
+  }
+  var dimmer = S.sel >= 0 ? 0.3 : 1;
+  ctx.strokeStyle = COL.ink2; ctx.lineCap = 'round';
+  for (var bi2 = 0; bi2 < NB; bi2++) for (var di2 = 0; di2 < ND; di2++) {
+    var arr = B[bi2 * ND + di2]; if (!arr.length) continue;
+    var al = (0.16 + 0.11 * bi2) * (0.5 + 0.25 * di2) * dimmer;
+    if (S.tree) al = Math.min(0.9, al * 1.8);
+    ctx.globalAlpha = al; ctx.lineWidth = (0.6 + 0.35 * bi2) + (S.tree ? 0.5 : 0);
+    ctx.beginPath();
+    for (var k = 0; k < arr.length; k += 4) { ctx.moveTo(arr[k], arr[k + 1]); ctx.lineTo(arr[k + 2], arr[k + 3]); }
+    ctx.stroke();
+  }
+  if (S.sel >= 0) {
+    ctx.strokeStyle = COL.ink; ctx.lineCap = 'round';
+    var s = NODES[S.sel];
+    s.nb.forEach(function (p) {
+      var j = p[0], w = p[1];
+      ctx.globalAlpha = 0.35 + 0.55 * Math.min(1, w / maxW);
+      ctx.lineWidth = 1 + 2.4 * Math.min(1, w / maxW);
+      ctx.beginPath(); ctx.moveTo(PX[S.sel], PY[S.sel]); ctx.lineTo(PX[j], PY[j]); ctx.stroke();
+    });
+  }
+  ctx.globalAlpha = 1;
+}
+function nodeState(i) {
+  if (i === S.sel) return 'sel';
+  if (S.sel >= 0) return nbSet.has(i) ? 'nb' : 'dim';
+  return active[i] ? 'on' : 'dim';
+}
+function drawNodes() {
+  order.sort(function (a, b) { return PZ[a] - PZ[b]; });
+  for (var oi = 0; oi < N; oi++) {
+    var i = order[oi]; if (!shown[i]) continue;
+    var st = nodeState(i), x = PX[i], y = PY[i], r = PR[i];
+    if (x < -30 || x > W + 30 || y < -30 || y > H + 30) continue;
+    var da = 0.55 + 0.45 * PD[i];
+    ctx.globalAlpha = st === 'dim' ? 0.5 * da : (st === 'sel' ? 1 : (st === 'nb' ? Math.max(0.85, da) : da));
+    var fill = st === 'dim' ? COL.axis : COL.hue[dom[i]];
+    tracePath(ctx, shp[i], x, y, r);
+    ctx.lineWidth = st === 'sel' ? 7 : 4; ctx.strokeStyle = COL.surface; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.fillStyle = fill; ctx.fill();
+    if (st === 'sel') { ctx.globalAlpha = 1; ctx.lineWidth = 2.4; ctx.strokeStyle = COL.ink; ctx.stroke(); }
+    else if (i === S.hov) { ctx.globalAlpha = 1; ctx.lineWidth = 1.8; ctx.strokeStyle = COL.ink; ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+}
+var lblTxt = '', lblOut = $('#lblOut');
+/* Følsomhed for tekst: 0 = kun ved valg og svævning, 50 = standard, 100 = så mange som der er plads til. */
+function lblMult() { return S.lbl <= 0 ? 0 : Math.pow(2, (S.lbl - 50) / (S.lbl > 50 ? 12 : 20)); }
+function drawLabels() {
+  var items = [], seen = {};
+  function add(i, pri, force) { if (seen[i] || !shown[i]) return; seen[i] = 1; items.push({ i: i, pri: pri, force: force }); }
+  if (S.sel >= 0) { add(S.sel, 1e6, true); NODES[S.sel].nb.forEach(function (p, k) { add(p[0], 5e5 - k, false); }); }
+  if (S.hov >= 0) add(S.hov, 9e5, true);
+  var km = lblMult(), allLbl = S.lbl >= 100, sc13 = 16 * Math.pow(view.scale, 1.3);
+  var base = S.sel >= 0 ? (view.scale > 2 ? Math.round(10 * km) : 0) + (km > 1 ? Math.round(sc13 * (km - 1)) : 0) : Math.round(sc13 * km);
+  base = allLbl ? 1e9 : Math.min(base, Math.round(110 * Math.max(1, km)));
+  if (base > 0) {
+    var thr = allLbl ? -1 : Math.max(0, Math.min(0.6, 0.28 - 0.14 * Math.log2(km)));
+    var c = [];
+    for (var i = 0; i < N; i++) if (shown[i] && active[i] && PD[i] > thr && PX[i] > 0 && PX[i] < W && PY[i] > 0 && PY[i] < H) c.push(i);
+    c.sort(function (a, b) { return NODES[b].d - NODES[a].d; });
+    for (var k = 0; k < Math.min(base, c.length); k++) add(c[k], NODES[c[k]].d);
+  }
+  items.sort(function (a, b) { return b.pri - a.pri; });
+  var placed = [];
+  ctx.textBaseline = 'middle';
+  items.forEach(function (it) {
+    var i = it.i, big = i === S.sel;
+    ctx.font = (big ? '650 13px ' : '12px ') + 'system-ui, -apple-system, "Segoe UI", sans-serif';
+    var txt = NODES[i].l, w = ctx.measureText(txt).width, h = 15;
+    var x = PX[i] + PR[i] + 5, y = PY[i];
+    if (x + w > W - 4) x = PX[i] - PR[i] - 5 - w;
+    var rect = { x: x - 2, y: y - h / 2, w: w + 4, h: h };
+    if (!it.force) {
+      for (var p = 0; p < placed.length; p++) {
+        var q = placed[p];
+        if (rect.x < q.x + q.w && rect.x + rect.w > q.x && rect.y < q.y + q.h && rect.y + rect.h > q.y) return;
+      }
+    }
+    placed.push(rect);
+    ctx.globalAlpha = it.force ? 1 : Math.min(1, 0.5 + 0.7 * PD[i]);
+    ctx.lineWidth = 3.5; ctx.strokeStyle = COL.surface; ctx.lineJoin = 'round';
+    ctx.strokeText(txt, x, y);
+    ctx.fillStyle = COL.ink; ctx.fillText(txt, x, y);
+  });
+  ctx.globalAlpha = 1;
+  var lt = pl(placed.length, 'tekst', 'tekster');
+  if (lt !== lblTxt) { lblTxt = lt; lblOut.textContent = lt; }
+}
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = COL.surface; ctx.fillRect(0, 0, W, H);
+  project(); drawEdges(); drawNodes(); drawLabels();
+}
+
+/* ---------- valg, svævende visning og bevægelse ---------- */
+var tween = null;
+function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function animateTo(T, scale) {
+  if (RM) { view.T = T.slice(); if (scale) view.scale = scale; need(); return; }
+  tween = { t0: performance.now(), dur: 650, T0: view.T.slice(), T1: T.slice(), s0: view.scale, s1: scale || view.scale };
+}
+function focusOn(i) {
+  var n = NODES[i];
+  animateTo([n.x, n.y, n.z], Math.max(view.scale, 1.5));
+}
+function rotateBy(dx, dy) { view.R = ortho(mul(rotX(dy * 0.007), mul(rotY(dx * 0.007), view.R))); need(); }
+function panBy(dx, dy) {
+  var sc = view.scale * Math.min(W, H) * 0.46, R = view.R;
+  var vx = -dx / sc, vy = dy / sc;
+  view.T[0] += R[0] * vx + R[3] * vy; view.T[1] += R[1] * vx + R[4] * vy; view.T[2] += R[2] * vx + R[5] * vy;
+  need();
+}
+function zoomBy(f) { view.scale = Math.min(6, Math.max(0.5, view.scale * f)); need(); }
+function resetView() { view.R = initialR(); animateTo([0, 0, 0], 1); need(); }
+var last = performance.now();
+function frame(now) {
+  var dt = Math.min(0.05, (now - last) / 1000); last = now;
+  var anim = false;
+  if (tween) {
+    var t = Math.min(1, (now - tween.t0) / tween.dur), e = ease(t);
+    for (var k = 0; k < 3; k++) view.T[k] = tween.T0[k] + (tween.T1[k] - tween.T0[k]) * e;
+    view.scale = tween.s0 + (tween.s1 - tween.s0) * e;
+    if (t >= 1) tween = null;
+    anim = true;
+  }
+  if (S.auto && !dragging && S.view === '3d') { view.R = ortho(mul(rotY(dt * 0.16), view.R)); anim = true; }
+  if (anim && pointer.inside && !dragging) updateHover();
+  if (dirty || anim) { dirty = false; if (S.view === '3d') draw(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- valg af begreb ---------- */
+function select(i, noFocus) {
+  var had = S.sel >= 0;
+  S.sel = i; if (i >= 0) stopAuto();
+  nbSet = new Set(i >= 0 ? NODES[i].nb.map(function (p) { return p[0]; }) : []);
+  renderInfo();
+  if (i >= 0) { var sd = $('#side'); if (sd) sd.scrollTop = 0; }
+  if (i >= 0 && !noFocus && S.view === '3d') focusOn(i);
+  if (S.view === 'tab') markTableSel();
+  if (i >= 0) {
+    var n = NODES[i];
+    $('#live').textContent = 'Valgt: ' + n.l + '. ' + pl(n.d, 'slide', 'slides') + ' i ' + pl(nMods[i], 'modul', 'moduler') + '. Tættest på: ' + n.nb.slice(0, 3).map(function (p) { return NODES[p[0]].l; }).join(', ') + '.';
+  } else if (had) {
+    $('#live').textContent = 'Valget er nulstillet.';
+  }
+  need();
+}
+
+/* ---------- peger ---------- */
+var pointer = { inside: false, x: 0, y: 0 };
+var dragging = false;
+var ptrs = new Map();
+function pick(x, y) {
+  var best = -1, bd = 1e9, front = -1, fz = -1e9;
+  for (var i = 0; i < N; i++) {
+    if (!shown[i]) continue;
+    var d = Math.hypot(PX[i] - x, PY[i] - y);
+    if (d <= PR[i] + 2 && PZ[i] > fz) { fz = PZ[i]; front = i; }
+    var hr = Math.max(PR[i] + 5, 12);
+    if (d <= hr && d < bd) { bd = d; best = i; }
+  }
+  return front >= 0 ? front : best;
+}
+var tip = $('#tip');
+function showTip(i, x, y) {
+  var n = NODES[i];
+  tip.replaceChildren(
+    el('strong', { text: n.l }),
+    el('div', { class: 'row p' }, [themeGlyph(n.t, 14), TH[n.t].name]),
+    el('div', { class: 'row', text: pl(n.d, 'slide', 'slides') + ' i ' + pl(nMods[i], 'modul', 'moduler') }),
+    el('div', { class: 'row', text: 'Klik for at se forbindelser' })
+  );
+  tip.hidden = false;
+  var tw = tip.offsetWidth, th = tip.offsetHeight;
+  var px = x + 16, py = y + 16;
+  if (px + tw > W - 6) px = x - tw - 14;
+  if (py + th > H - 6) py = y - th - 14;
+  tip.style.left = Math.max(6, px) + 'px'; tip.style.top = Math.max(6, py) + 'px';
+}
+function updateHover() {
+  var i = pick(pointer.x, pointer.y);
+  if (i !== S.hov) { S.hov = i; need(); }
+  if (i >= 0) showTip(i, pointer.x, pointer.y); else tip.hidden = true;
+}
+function stopAuto() { if (S.auto) { S.auto = false; syncRot(); } }
+cv.addEventListener('pointerdown', function (e) {
+  cv.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY, sx: e.offsetX, sy: e.offsetY, moved: false, btn: e.button });
+  stopAuto(); tip.hidden = true; tween = null;
+});
+cv.addEventListener('pointermove', function (e) {
+  pointer.x = e.offsetX; pointer.y = e.offsetY; pointer.inside = true;
+  var p = ptrs.get(e.pointerId);
+  if (!p) { if (e.pointerType === 'mouse') updateHover(); return; }
+  var dx = e.offsetX - p.x, dy = e.offsetY - p.y;
+  if (!p.moved && Math.hypot(e.offsetX - p.sx, e.offsetY - p.sy) > 4) p.moved = true;
+  if (ptrs.size === 1) {
+    if (p.moved) {
+      dragging = true;
+      if (e.shiftKey || p.btn === 2 || p.btn === 1) panBy(dx, dy); else rotateBy(dx, dy);
+    }
+  } else if (ptrs.size === 2) {
+    var other = null; ptrs.forEach(function (q, id) { if (id !== e.pointerId) other = q; });
+    var d0 = Math.hypot(p.x - other.x, p.y - other.y), d1 = Math.hypot(e.offsetX - other.x, e.offsetY - other.y);
+    if (d0 > 8) zoomBy(d1 / d0);
+    panBy(dx / 2, dy / 2); p.moved = true; dragging = true;
+  }
+  p.x = e.offsetX; p.y = e.offsetY;
+});
+function endPtr(e, cancel) {
+  var p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
+  if (ptrs.size === 0) dragging = false;
+  if (p && !p.moved && !cancel && ptrs.size === 0 && (e.button === 0 || e.pointerType !== 'mouse')) {
+    var i = pick(e.offsetX, e.offsetY);
+    select(i, false);
+  }
+}
+cv.addEventListener('pointerup', function (e) { endPtr(e, false); });
+cv.addEventListener('pointercancel', function (e) { endPtr(e, true); });
+cv.addEventListener('pointerleave', function () { pointer.inside = false; if (S.hov >= 0) { S.hov = -1; need(); } tip.hidden = true; });
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+cv.addEventListener('wheel', function (e) { e.preventDefault(); stopAuto(); zoomBy(Math.exp(-e.deltaY * 0.0012)); }, { passive: false });
+cv.addEventListener('keydown', function (e) {
+  var k = e.key, used = true;
+  if (k === 'ArrowLeft') rotateBy(-14, 0); else if (k === 'ArrowRight') rotateBy(14, 0);
+  else if (k === 'ArrowUp') rotateBy(0, -14); else if (k === 'ArrowDown') rotateBy(0, 14);
+  else if (k === '+' || k === '=') zoomBy(1.2); else if (k === '-' || k === '−') zoomBy(1 / 1.2);
+  else if (k === '0') resetView(); else if (k === 'Escape') select(-1);
+  else used = false;
+  if (used) { e.preventDefault(); stopAuto(); }
+});
+
+/* ---------- knapper i visningen ---------- */
+function syncRot() { $('#btnRot').setAttribute('aria-pressed', S.auto ? 'true' : 'false'); }
+$('#btnRot').addEventListener('click', function () { S.auto = !S.auto; syncRot(); need(); });
+$('#btnReset').addEventListener('click', function () { stopAuto(); resetView(); });
+$('#btnZin').addEventListener('click', function () { zoomBy(1.25); });
+$('#btnZout').addEventListener('click', function () { zoomBy(1 / 1.25); });
+
+/* ---------- forklaring ---------- */
+function refreshLegend() {
+  var box = $('#legend');
+  if (!box.dataset.built) { buildLegend(); box.dataset.built = '1'; }
+  box.classList.toggle('lg-dim', !!S.themeSet);
+  box.querySelectorAll('[data-theme]').forEach(function (b) { b.setAttribute('aria-pressed', S.themeSet && S.themeSet.has(b.dataset.theme) ? 'true' : 'false'); });
+  box.querySelectorAll('[data-dom]').forEach(function (b) {
+    var ts = THEME_ORDER.filter(function (t) { return TH[t].dom === b.dataset.dom; });
+    var on = !!S.themeSet && S.themeSet.size === ts.length && ts.every(function (t) { return S.themeSet.has(t); });
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('#lgAll').hidden = !S.themeSet;
+}
+function buildLegend() {
+  var box = $('#legend'); box.replaceChildren();
+  var tgl = el('button', { type: 'button', class: 'btn sm', id: 'lgToggle', 'aria-expanded': 'false', text: 'Vis temaer', onclick: function () {
+    var open = box.classList.toggle('lg-open');
+    tgl.setAttribute('aria-expanded', open ? 'true' : 'false'); tgl.textContent = open ? 'Skjul temaer' : 'Vis temaer';
+  } });
+  var top = el('div', { class: 'lg-top' }, [
+    el('h2', { text: 'Forklaring' }),
+    el('div', { class: 'lg-btns' }, [
+      el('button', { type: 'button', class: 'btn sm', id: 'lgAll', text: 'Vis alle temaer', hidden: '', onclick: function () { S.themeSet = null; recompute(); } }),
+      tgl
+    ])
+  ]);
+  box.append(top, el('p', { class: 'lg-note', text: 'Farven viser fagområde, og formen viser tema. Klik på en række for at isolere den.' }));
+  var cols = el('div', { class: 'lg-cols' });
+  DOM_ORDER.forEach(function (d) {
+    var ts = THEME_ORDER.filter(function (t) { return TH[t].dom === d; });
+    var tot = ts.reduce(function (s, t) { return s + themeCount[t]; }, 0);
+    var col = el('div', { class: 'lg-dom' });
+    var sw = el('span', { class: 'sw' }); sw.style.background = 'var(' + HUEVAR[d] + ')';
+    col.append(el('button', { type: 'button', class: 'lg-btn head', 'data-dom': d, 'aria-pressed': 'false', onclick: function () {
+      var same = S.themeSet && S.themeSet.size === ts.length && ts.every(function (t) { return S.themeSet.has(t); });
+      S.themeSet = same ? null : new Set(ts); recompute();
+    } }, [sw, el('span', { text: DOM[d] }), el('span', { class: 'cnt', text: String(tot) })]));
+    var list = el('div', { class: 'lg-themes' });
+    ts.forEach(function (t) {
+      list.append(el('button', { type: 'button', class: 'lg-btn', 'data-theme': t, 'aria-pressed': 'false', onclick: function () {
+        if (!S.themeSet) S.themeSet = new Set([t]);
+        else if (S.themeSet.has(t)) { S.themeSet.delete(t); if (!S.themeSet.size) S.themeSet = null; }
+        else S.themeSet.add(t);
+        recompute();
+      } }, [themeGlyph(t, 16), el('span', { text: TH[t].name }), el('span', { class: 'cnt', text: String(themeCount[t]) })]));
+    });
+    col.append(list);
+    cols.append(col);
+  });
+  box.append(cols);
+  var sz = el('div', { class: 'sizes' }, [el('span', { text: 'Størrelse efter antal slides:' })]);
+  [1, 10, 40, 140].forEach(function (d) {
+    var r = Math.min(22, 3.4 + 0.95 * Math.sqrt(d)), i = el('i'); i.style.width = i.style.height = (2 * r) + 'px';
+    sz.append(el('span', { class: 's' }, [i, String(d)]));
+  });
+  box.append(sz);
+}
+
+/* ---------- oplysninger om valgt begreb ---------- */
+function nbButton(j, w, maxw) {
+  var b = el('button', { type: 'button', class: 'nb-btn', onclick: function () { select(j, false); } }, [
+    themeGlyph(NODES[j].t, 16), el('span', { class: 'nm', text: NODES[j].l }), el('span', { class: 'w', text: dec2(w / 1000) })
+  ]);
+  b.append(el('span', { class: 'bar' }, [el('b')]));
+  b.querySelector('.bar b').style.width = Math.max(4, 100 * w / maxw) + '%';
+  return b;
+}
+function renderInfo() {
+  var box = $('#info'); box.replaceChildren();
+  if (S.sel < 0) {
+    box.append(el('h2', { text: 'Vælg et begreb' }),
+      el('p', { class: 'small', text: 'Klik på et punkt i netværket eller en række i tabellen, eller søg efter et begreb. Her vises derefter de begreber, der ligger tættest på, og de slides, hvor begrebet optræder.' }));
+    var sec = el('section'); sec.append(el('h3', { text: 'De hyppigste begreber' }));
+    var ul = el('ul', { class: 'nbl' });
+    NODES.map(function (n, i) { return i; }).sort(function (a, b) { return NODES[b].d - NODES[a].d; }).slice(0, 8).forEach(function (i) {
+      var li = el('li'), b = el('button', { type: 'button', class: 'nb-btn', onclick: function () { select(i, false); } }, [
+        themeGlyph(NODES[i].t, 16), el('span', { class: 'nm', text: NODES[i].l }), el('span', { class: 'w', text: String(NODES[i].d) })
+      ]);
+      li.append(b); ul.append(li);
+    });
+    sec.append(ul, el('p', { class: 'small', text: 'Tallet er antal slides.' }));
+    box.append(sec); return;
+  }
+  var i = S.sel, n = NODES[i];
+  box.append(el('div', { class: 'info-head' }, [
+    el('h2', { text: n.l }),
+    el('button', { type: 'button', class: 'btn sm', id: 'btnDesel', text: 'Nulstil valg', title: 'Fjern markeringen og vis oversigten igen', onclick: function () {
+      select(-1);
+      var h = $('#info h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    } })
+  ]));
+  var meta = el('div', { class: 'meta' }, [themeGlyph(n.t, 16), el('span', { text: TH[n.t].name })]);
+  if (n.m) meta.append(el('span', { class: 'badge', text: 'Model, lov eller standard' }));
+  if (n.g) meta.append(el('span', { class: 'badge', text: 'Meget generelt begreb' }));
+  box.append(meta);
+  box.append(el('p', { class: 'small', text: DOM[dom[i]] }));
+  var facts = el('section'); facts.append(el('p', { class: 'facts', text: 'Optræder på ' + pl(n.d, 'slide', 'slides') + ' i ' + pl(nMods[i], 'modul', 'moduler') + '.' }));
+  if (n.d <= 2) facts.append(el('p', { class: 'warn', text: 'Begrebet optræder højst to gange, så nærheden til andre begreber er usikker.' }));
+  var chips = el('div', { class: 'chips', style: 'margin-top:8px' });
+  MODS.forEach(function (m) { var a = nodeMods[i][m.code]; if (a) chips.append(el('span', { class: 'chip', text: m.code + ' (' + a.length + ')' })); });
+  facts.append(chips); box.append(facts);
+  var nbs = el('section'); nbs.append(el('h3', { text: 'Tættest forbundne begreber' }));
+  var ul2 = el('ul', { class: 'nbl' });
+  var mw = n.nb.length ? n.nb[0][1] : 1;
+  n.nb.forEach(function (p) { var li = el('li'); li.append(nbButton(p[0], p[1], mw)); ul2.append(li); });
+  nbs.append(ul2, el('p', { class: 'small', style: 'margin-top:4px', text: 'Tallet er nærhed fra 0 til 1. Den måler fælles optræden på slides.' }));
+  box.append(nbs);
+  var sl = el('section'); sl.append(el('h3', { text: 'Slides' }));
+  var hasO = false;
+  MODS.forEach(function (m) {
+    var a = nodeMods[i][m.code]; if (!a) return;
+    var det = el('details'), sm = el('summary', {}, [el('strong', { text: m.code }), el('span', { text: m.name }), el('span', { class: 'small', style: 'margin-left:auto', text: pl(a.length, 'slide', 'slides') })]);
+    var ul3 = el('ul');
+    a.forEach(function (s) {
+      var star = ocrSet[i].has(s); if (star) hasO = true;
+      ul3.append(el('li', {}, [el('span', { class: 'pg', text: 's. ' + SL[s][1] + (star ? ' *' : '') }), el('span', { text: SL[s][2] || '(slide uden tekstlag)' })]));
+    });
+    det.append(sm, ul3); sl.append(det);
+  });
+  if (hasO) sl.append(el('p', { class: 'small', text: '* Fundet i tekst, der er genkendt i et billede (OCR), og ikke i slidets tekstlag.' }));
+  box.append(sl);
+  if (S.view === 'tab') box.append(el('button', { type: 'button', class: 'btn', style: 'margin-top:12px', text: 'Vis i 3D', onclick: function () { setView('3d'); focusOn(S.sel); } }));
+}
+
+/* ---------- tabel ---------- */
+var COLS = [['l', 'Begreb'], ['t', 'Tema'], ['d', 'Slides'], ['nm', 'Moduler'], ['m', 'Type'], ['nb', 'Tættest forbundet med']];
+function sortVal(i, k) {
+  var n = NODES[i];
+  if (k === 'l') return fold(n.l); if (k === 't') return themeIdx[n.t]; if (k === 'd') return n.d;
+  if (k === 'nm') return nMods[i]; if (k === 'm') return n.m ? 1 : 0; return 0;
+}
+function renderTable() {
+  var rows = [];
+  for (var i = 0; i < N; i++) if (shown[i] && active[i]) rows.push(i);
+  rows.sort(function (a, b) {
+    var va = sortVal(a, S.sortKey), vb = sortVal(b, S.sortKey), c = va < vb ? -1 : va > vb ? 1 : 0;
+    if (!c) c = fold(NODES[a].l) < fold(NODES[b].l) ? -1 : 1;
+    return S.sortKey === 'l' ? c * S.sortDir * -1 : c * S.sortDir;
+  });
+  $('#twTop').textContent = pl(rows.length, 'begreb vises', 'begreber vises') + ' af ' + N + '. Tabellen indeholder de samme data som 3D-visningen og de samme filtre.';
+  var wrap = $('#tscroll'); wrap.replaceChildren();
+  if (!rows.length) { wrap.append(el('div', { class: 'empty', text: 'Ingen begreber passer til filtrene.' })); return; }
+  var thead = el('thead'), tr = el('tr');
+  COLS.forEach(function (c) {
+    var th = el('th', { scope: 'col' });
+    if (c[0] === 'd' || c[0] === 'nm') th.style.textAlign = 'right';
+    if (c[0] === 'nb') th.textContent = c[1];
+    else {
+      var cur = S.sortKey === c[0];
+      var asc = c[0] === 'l' ? S.sortDir === -1 : S.sortDir === 1;
+      th.setAttribute('aria-sort', cur ? (asc ? 'ascending' : 'descending') : 'none');
+      th.append(el('button', { type: 'button', class: 'th-btn', text: c[1] + (cur ? (asc ? ' ▲' : ' ▼') : ''), onclick: function () {
+        if (S.sortKey === c[0]) S.sortDir = -S.sortDir; else { S.sortKey = c[0]; S.sortDir = (c[0] === 'l' || c[0] === 't') ? -1 : -1; if (c[0] === 'l' || c[0] === 't') S.sortDir = -1; }
+        renderTable();
+      } }));
+    }
+    tr.append(th);
+  });
+  thead.append(tr);
+  var tb = el('tbody');
+  rows.forEach(function (i) {
+    var n = NODES[i], r = el('tr', { 'data-i': String(i) });
+    if (i === S.sel) r.className = 'sel';
+    r.append(
+      el('td', {}, [el('button', { type: 'button', class: 'rowbtn', text: n.l, onclick: function () { select(i, true); } })]),
+      el('td', {}, [el('span', { class: 'tg' }, [themeGlyph(n.t, 14), TH[n.t].name])]),
+      el('td', { class: 'num', text: String(n.d) }),
+      el('td', { class: 'num', text: String(nMods[i]) }),
+      el('td', { text: n.m ? 'Model, lov eller standard' : 'Begreb' }),
+      el('td', { text: n.nb.slice(0, 3).map(function (p) { return NODES[p[0]].l + ' (' + dec2(p[1] / 1000) + ')'; }).join(', ') })
+    );
+    tb.append(r);
+  });
+  var tbl = el('table', {}, [el('caption', { class: 'sr', text: 'Begreber med tema, antal slides, moduler og nærmeste begreber' }), thead, tb]);
+  wrap.append(tbl);
+}
+function markTableSel() {
+  document.querySelectorAll('#tscroll tr[data-i]').forEach(function (r) { r.classList.toggle('sel', +r.dataset.i === S.sel); });
+}
+function setView(v) {
+  S.view = v;
+  $('#vw3d').setAttribute('aria-pressed', v === '3d'); $('#vwTab').setAttribute('aria-pressed', v === 'tab');
+  stage.hidden = v !== '3d'; $('#tableWrap').hidden = v !== 'tab';
+  if (v === 'tab') { renderTable(); } else { resize(); need(); }
+  renderInfo();
+}
+$('#vw3d').addEventListener('click', function () { setView('3d'); });
+$('#vwTab').addEventListener('click', function () { setView('tab'); });
+
+/* ---------- søgning ---------- */
+var q = $('#q'), qlist = $('#qlist'), qItems = [], qIdx = -1;
+function renderSuggest() {
+  qlist.replaceChildren();
+  qItems.forEach(function (it, k) {
+    var li = el('li', { role: 'option', id: 'qo' + k, 'aria-selected': k === qIdx ? 'true' : 'false' }, [themeGlyph(NODES[it.i].t, 14), el('span', { text: NODES[it.i].l })]);
+    if (it.alias) li.append(el('span', { class: 'alias', text: it.alias }));
+    li.addEventListener('mousedown', function (e) { e.preventDefault(); chooseSuggest(k); });
+    qlist.append(li);
+  });
+  var open = qItems.length > 0;
+  qlist.hidden = !open; q.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && qIdx >= 0) q.setAttribute('aria-activedescendant', 'qo' + qIdx); else q.removeAttribute('aria-activedescendant');
+}
+function onQuery() {
+  var v = fold(q.value);
+  S.query = v; qIdx = -1; qItems = [];
+  if (v) {
+    var res = [];
+    for (var i = 0; i < N; i++) {
+      var lk = labelKey[i], sc = -1, al = '';
+      if (lk.indexOf(v) === 0) sc = 3; else if (lk.indexOf(' ' + v) >= 0) sc = 2; else if (lk.indexOf(v) >= 0) sc = 1;
+      else if (searchKey[i].indexOf(v) >= 0) {
+        sc = 0; var A = NODES[i].a; for (var k = 0; k < A.length; k++) if (fold(A[k]).indexOf(v) >= 0) { al = A[k]; break; }
+      }
+      if (sc >= 0) res.push({ i: i, sc: sc, alias: al });
+    }
+    res.sort(function (a, b) { return b.sc - a.sc || NODES[b.i].d - NODES[a.i].d; });
+    qItems = res.slice(0, 8);
+  }
+  renderSuggest(); recompute();
+}
+function chooseSuggest(k) {
+  var it = qItems[k]; if (!it) return;
+  q.value = NODES[it.i].l; S.query = ''; qItems = []; renderSuggest(); recompute();
+  select(it.i, false);
+}
+q.addEventListener('input', onQuery);
+q.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowDown' && qItems.length) { e.preventDefault(); qIdx = (qIdx + 1) % qItems.length; renderSuggest(); }
+  else if (e.key === 'ArrowUp' && qItems.length) { e.preventDefault(); qIdx = (qIdx - 1 + qItems.length) % qItems.length; renderSuggest(); }
+  else if (e.key === 'Enter') { if (qItems.length) { e.preventDefault(); chooseSuggest(qIdx >= 0 ? qIdx : 0); } }
+  else if (e.key === 'Escape') { if (!qlist.hidden) { qItems = []; renderSuggest(); } else if (q.value) { q.value = ''; onQuery(); } }
+});
+q.addEventListener('blur', function () { setTimeout(function () { qItems = []; renderSuggest(); }, 120); });
+
+/* ---------- filtre ---------- */
+var modSel = $('#mod');
+modSel.append(el('option', { value: '', text: 'Alle moduler' }));
+MODS.forEach(function (m) { modSel.append(el('option', { value: m.code, text: m.code + ' ' + m.name })); });
+modSel.addEventListener('change', function () { S.mod = modSel.value; recompute(); });
+var minw = $('#minw');
+function syncMinw() { $('#minwOut').textContent = dec2(S.minW / 1000); }
+minw.addEventListener('input', function () { S.minW = +minw.value; syncMinw(); recompute(); });
+var lblEl = $('#lbl');
+lblEl.addEventListener('input', function () { S.lbl = +lblEl.value; $('#btnClear').hidden = !anyFilter(); need(); });
+$('#optTree').addEventListener('change', function (e) { S.tree = e.target.checked; recompute(); });
+$('#optM').addEventListener('change', function (e) { S.emphM = e.target.checked; recompute(); });
+$('#optG').addEventListener('change', function (e) { S.hideG = e.target.checked; recompute(); });
+$('#optGText').textContent = 'Skjul ' + nGen + ' meget generelle begreber';
+$('#optG').parentNode.setAttribute('title', NODES.filter(function (n) { return n.g; }).map(function (n) { return n.l; }).join(', '));
+$('#btnClear').addEventListener('click', function () {
+  S.themeSet = null; S.mod = ''; S.emphM = false; S.hideG = false; S.query = ''; S.tree = false; S.minW = DEFAULT_MINW; S.lbl = DEFAULT_LBL;
+  modSel.value = ''; q.value = ''; minw.value = String(DEFAULT_MINW); lblEl.value = String(DEFAULT_LBL); $('#optTree').checked = false; $('#optM').checked = false; $('#optG').checked = false;
+  syncMinw(); qItems = []; renderSuggest(); recompute();
+});
+
+/* ---------- tema og dialog ---------- */
+var isDark = false, rootEl = document.documentElement;
+var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+function effectiveDark() {
+  var a = rootEl.getAttribute('data-theme');
+  if (a === 'dark') return true;
+  if (a === 'light') return false;
+  return !!(mq && mq.matches);
+}
+function syncTheme() {
+  isDark = effectiveDark();
+  $('#btnTheme').setAttribute('aria-pressed', isDark ? 'true' : 'false');
+  $('#btnTheme').textContent = isDark ? 'Lys visning' : 'Mørk visning';
+  readColors(); need();
+}
+$('#btnTheme').addEventListener('click', function () { rootEl.setAttribute('data-theme', effectiveDark() ? 'light' : 'dark'); syncTheme(); });
+if (mq && mq.addEventListener) mq.addEventListener('change', syncTheme);
+if (window.MutationObserver) new MutationObserver(syncTheme).observe(rootEl, { attributes: true, attributeFilter: ['data-theme'] });
+var about = $('#about');
+$('#btnAbout').addEventListener('click', function () { if (about.showModal) about.showModal(); else about.setAttribute('open', ''); });
+$('#aboutClose').addEventListener('click', function () { if (about.close) about.close(); else about.removeAttribute('open'); });
+about.addEventListener('click', function (e) { if (e.target === about) about.close(); });
+
+/* ---------- tal i forklaringen ---------- */
+(function () {
+  var s = ST.strong;
+  var v = {
+    n: nf.format(N), slides: nf.format(ST.slides), used: nf.format(ST.used), meta: nf.format(ST.slides - ST.used),
+    maxw: dec2(maxW / 1000), t600: nf.format(s['600'].in_tree), t300: nf.format(s['300'].in_tree), t900: nf.format(s['900'].in_tree),
+    cross5: Math.round(ST.cross5 * 100) + ' %', p2: Math.round(ST.p2 * 100) + ' %', p3: Math.round(ST.p3 * 100) + ' %',
+    mst: nf.format(ST.mst), few: nf.format(nFew),
+    ocr: nf.format(NODES.reduce(function (s, n) { return s + n.o.length; }, 0)),
+    hitsAll: nf.format(NODES.reduce(function (s, n) { return s + n.s.length; }, 0)),
+    gen: NODES.filter(function (n) { return n.g; }).map(function (n) { return n.l; }).join(', ')
+  };
+  document.querySelectorAll('[data-s]').forEach(function (e) { e.textContent = v[e.dataset.s]; });
+  $('#sub').textContent = nf.format(N) + ' begreber fra 13 moduler. Punkter, der ligger tæt, optræder typisk på de samme slides. Linjerne viser de stærkeste forbindelser.';
+})();
+
+/* ---------- start ---------- */
+if (window.ResizeObserver) new ResizeObserver(function () { if (S.view === '3d') resize(); }).observe(stage); else window.addEventListener('resize', resize);
+minw.value = String(S.minW); lblEl.value = String(S.lbl); syncMinw(); syncRot();
+(function () {
+  var btn = $('#btnMore'), body = $('#moreBody'), wide = window.matchMedia ? matchMedia('(min-width: 921px)') : null;
+  function setMore(open) { body.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.addEventListener('click', function () { setMore(body.hidden); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!body.hidden && wide && wide.matches && !e.target.closest('.morewrap')) setMore(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !body.hidden && wide && wide.matches && e.target.closest && e.target.closest('.morewrap')) { setMore(false); btn.focus(); }
+  });
+})();
+syncTheme();
+buildLegend(); $('#legend').dataset.built = '1';
+renderInfo(); recompute(); resize();
+if (window.matchMedia && matchMedia('(min-width: 921px)').matches) {
+  var sideEl = $('#side'); $('#lgToggle').click();
+  if (sideEl.scrollHeight > sideEl.clientHeight + 1) $('#lgToggle').click();
+}
+if (window.__NET_DEBUG) window.__net = { S: S, NODES: NODES, select: select, view: view, setView: setView, recompute: recompute, pick: pick, project: project, PX: PX, PY: PY, PR: PR };
+document.getElementById('loadmsg').hidden = true;
+requestAnimationFrame(frame);
+}
+})();
+</script>
+</body>
+</html>
